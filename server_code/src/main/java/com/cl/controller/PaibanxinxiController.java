@@ -29,8 +29,6 @@ import com.cl.entity.view.PaibanxinxiView;
 
 import com.cl.service.PaibanxinxiService;
 import com.cl.service.TokenService;
-import com.cl.service.YishengyuyueService;
-import com.cl.entity.YishengyuyueEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,11 +45,11 @@ import com.cl.utils.CommonUtil;
 @RestController
 @RequestMapping("/paibanxinxi")
 public class PaibanxinxiController {
- @Autowired
- private PaibanxinxiService paibanxinxiService;
- 
- @Autowired
- private YishengyuyueService yishengyuyueService;
+    @Autowired
+    private PaibanxinxiService paibanxinxiService;
+
+    @Autowired
+    private AppointmentManageService appointmentManageService;
 
 
 
@@ -144,76 +142,31 @@ public class PaibanxinxiController {
 
 
     /**
- * 后端保存
- */
-@RequestMapping("/save")
-@Transactional
-@SysLog("新增排班信息")
-public R save(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
- //ValidatorUtils.validateEntity(paibanxinxi);
- if(paibanxinxi.getShifangStartTime() != null && paibanxinxi.getShifangEndTime() != null) {
- if(paibanxinxi.getShifangStartTime().after(paibanxinxi.getShifangEndTime())) {
- return R.error("时段开始时间不能晚于结束时间");
- }
- EntityWrapper<PaibanxinxiEntity> ew = new EntityWrapper<PaibanxinxiEntity>();
- ew.eq("yishengzhanghao", paibanxinxi.getYishengzhanghao());
- ew.ne("id", paibanxinxi.getId() != null ? paibanxinxi.getId() : 0);
- ew.and(w -> w.between("shifang_start_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
- .or().between("shifang_end_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
- .or().and(w2 -> w2.le("shifang_start_time", paibanxinxi.getShifangStartTime())
- .ge("shifang_end_time", paibanxinxi.getShifangEndTime())));
- ew.eq("status", "normal");
- long count = paibanxinxiService.selectCount(ew);
- if(count > 0) {
- return R.error("该医生在该时段已有排班，时段冲突");
- }
- }
- if(paibanxinxi.getMaxYuyueCount() == null) {
- paibanxinxi.setMaxYuyueCount(20);
- }
- if(paibanxinxi.getCurrentYuyueCount() == null) {
- paibanxinxi.setCurrentYuyueCount(0);
- }
- if(paibanxinxi.getStatus() == null) {
- paibanxinxi.setStatus("normal");
- }
- paibanxinxiService.insert(paibanxinxi);
- return R.ok();
-}
+     * 后端保存
+     */
+    @RequestMapping("/save")
+    @SysLog("新增排班信息")
+    public R save(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
+    	//ValidatorUtils.validateEntity(paibanxinxi);
+        paibanxinxiService.insert(paibanxinxi);
+        return R.ok();
+    }
     
     /**
      * 前端保存
      */
-    @Transactional
     @SysLog("新增排班信息")
     @RequestMapping("/add")
     public R add(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
-     //ValidatorUtils.validateEntity(paibanxinxi);
-        if(paibanxinxi.getShifangStartTime() != null && paibanxinxi.getShifangEndTime() != null) {
-            if(paibanxinxi.getShifangStartTime().after(paibanxinxi.getShifangEndTime())) {
-                return R.error("时段开始时间不能晚于结束时间");
-            }
-            EntityWrapper<PaibanxinxiEntity> ew = new EntityWrapper<PaibanxinxiEntity>();
-            ew.eq("yishengzhanghao", paibanxinxi.getYishengzhanghao());
-            ew.ne("id", paibanxinxi.getId() != null ? paibanxinxi.getId() : 0);
-            ew.and(w -> w.between("shifang_start_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
-                    .or().between("shifang_end_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
-                    .or().and(w2 -> w2.le("shifang_start_time", paibanxinxi.getShifangStartTime())
-                            .ge("shifang_end_time", paibanxinxi.getShifangEndTime())));
-            ew.eq("status", "normal");
-            long count = paibanxinxiService.selectCount(ew);
-            if(count > 0) {
-                return R.error("该医生在该时段已有排班，时段冲突");
-            }
+    	//ValidatorUtils.validateEntity(paibanxinxi);
+        if (appointmentManageService.checkTimeSlotConflict(paibanxinxi.getYishengzhanghao(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), null)) {
+            return R.error("该医生在此时间段已有排班，请选择其他时间段");
         }
-        if(paibanxinxi.getMaxYuyueCount() == null) {
-            paibanxinxi.setMaxYuyueCount(20);
+        if (paibanxinxi.getHaoyuanshuliang() == null || paibanxinxi.getHaoyuanshuliang() <= 0) {
+            paibanxinxi.setHaoyuanshuliang(10);
         }
-        if(paibanxinxi.getCurrentYuyueCount() == null) {
-            paibanxinxi.setCurrentYuyueCount(0);
-        }
-        if(paibanxinxi.getStatus() == null) {
-            paibanxinxi.setStatus("normal");
+        if (paibanxinxi.getStatus() == null) {
+            paibanxinxi.setStatus("正常");
         }
         paibanxinxiService.insert(paibanxinxi);
         return R.ok();
@@ -222,51 +175,36 @@ public R save(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest req
 
 
     /**
- * 修改
- */
-@RequestMapping("/update")
-@Transactional
-@SysLog("修改排班信息")
-public R update(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
- //ValidatorUtils.validateEntity(paibanxinxi);
- PaibanxinxiEntity oldPaiban = paibanxinxiService.selectById(paibanxinxi.getId());
- if(oldPaiban != null) {
- String oldStatus = oldPaiban.getStatus();
- String newStatus = paibanxinxi.getStatus();
- if(oldStatus != null && !oldStatus.equals(newStatus) && "cancelled".equals(newStatus)) {
- EntityWrapper<YishengyuyueEntity> ew = new EntityWrapper<YishengyuyueEntity>();
- ew.eq("paiban_id", paibanxinxi.getId());
- ew.eq("sfsh", "待审核");
- List<YishengyuyueEntity> yuyueList = yishengyuyueService.selectList(ew);
- for(YishengyuyueEntity yuyue : yuyueList) {
- yuyue.setSfsh("已取消");
- yuyue.setShhf("该排班已停诊，预约自动取消");
- }
- if(yuyueList.size() > 0) {
- yishengyuyueService.updateBatchById(yuyueList);
- }
- }
- }
- if(paibanxinxi.getShifangStartTime() != null && paibanxinxi.getShifangEndTime() != null) {
- if(paibanxinxi.getShifangStartTime().after(paibanxinxi.getShifangEndTime())) {
- return R.error("时段开始时间不能晚于结束时间");
- }
- EntityWrapper<PaibanxinxiEntity> ew = new EntityWrapper<PaibanxinxiEntity>();
- ew.eq("yishengzhanghao", paibanxinxi.getYishengzhanghao());
- ew.ne("id", paibanxinxi.getId() != null ? paibanxinxi.getId() : 0);
- ew.and(w -> w.between("shifang_start_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
- .or().between("shifang_end_time", paibanxinxi.getShifangStartTime(), paibanxinxi.getShifangEndTime())
- .or().and(w2 -> w2.le("shifang_start_time", paibanxinxi.getShifangStartTime())
- .ge("shifang_end_time", paibanxinxi.getShifangEndTime())));
- ew.eq("status", "normal");
- long count = paibanxinxiService.selectCount(ew);
- if(count > 0) {
- return R.error("该医生在该时段已有排班，时段冲突");
- }
- }
- paibanxinxiService.updateById(paibanxinxi);
- return R.ok();
-}
+     * 修改
+     */
+    @RequestMapping("/update")
+    @Transactional
+    @SysLog("修改排班信息")
+    public R update(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
+        //ValidatorUtils.validateEntity(paibanxinxi);
+        PaibanxinxiEntity oldPaiban = paibanxinxiService.selectById(paibanxinxi.getId());
+        if (oldPaiban == null) {
+            return R.error("排班信息不存在");
+        }
+        if (appointmentManageService.checkTimeSlotConflict(paibanxinxi.getYishengzhanghao(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), paibanxinxi.getId())) {
+            return R.error("该医生在此时间段已有排班，请选择其他时间段");
+        }
+        if ("停诊".equals(paibanxinxi.getStatus()) && !"停诊".equals(oldPaiban.getStatus())) {
+            appointmentManageService.updatePaibanStatus(paibanxinxi.getId(), "停诊", "医生停诊通知");
+        }
+        if ("已取消".equals(paibanxinxi.getStatus()) && !"已取消".equals(oldPaiban.getStatus())) {
+            appointmentManageService.updatePaibanStatus(paibanxinxi.getId(), "已取消", "排班已取消通知");
+        }
+        boolean timeChanged = !paibanxinxi.getShangbanshijian().equals(oldPaiban.getShangbanshijian()) ||
+                !paibanxinxi.getShiduankaishi().equals(oldPaiban.getShiduankaishi()) ||
+                !paibanxinxi.getShiduanjieshu().equals(oldPaiban.getShiduanjieshu());
+        if (timeChanged) {
+            String reason = "医生出诊时间已调整";
+            appointmentManageService.updatePaibanTime(paibanxinxi.getId(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), reason);
+        }
+        paibanxinxiService.updateById(paibanxinxi);
+        return R.ok();
+    }
 
 
 

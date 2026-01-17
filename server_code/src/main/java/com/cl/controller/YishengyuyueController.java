@@ -25,12 +25,12 @@ import com.cl.annotation.IgnoreAuth;
 import com.cl.annotation.SysLog;
 
 import com.cl.entity.YishengyuyueEntity;
+import com.cl.entity.PaibanxinxiEntity;
 import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
-import com.cl.service.TokenService;
 import com.cl.service.PaibanxinxiService;
-import com.cl.entity.PaibanxinxiEntity;
+import com.cl.service.TokenService;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -49,9 +49,12 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
-    
+
     @Autowired
     private PaibanxinxiService paibanxinxiService;
+
+    @Autowired
+    private AppointmentManageService appointmentManageService;
 
 
 
@@ -150,27 +153,9 @@ public class YishengyuyueController {
      * 后端保存
      */
     @RequestMapping("/save")
-    @Transactional
     @SysLog("新增医生预约")
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-     //ValidatorUtils.validateEntity(yishengyuyue);
-        if(yishengyuyue.getPaibanId() != null) {
-            PaibanxinxiEntity paiban = paibanxinxiService.selectById(yishengyuyue.getPaibanId());
-            if(paiban != null) {
-                if(paiban.getStatus() != null && paiban.getStatus().equals("cancelled")) {
-                    return R.error("该排班已停诊，无法预约");
-                }
-                if(paiban.getCurrentYuyueCount() != null && paiban.getMaxYuyueCount() != null) {
-                    if(paiban.getCurrentYuyueCount() >= paiban.getMaxYuyueCount()) {
-                        return R.error("该时段预约人数已满，请选择其他时段");
-                    }
-                    paiban.setCurrentYuyueCount(paiban.getCurrentYuyueCount() + 1);
-                    paibanxinxiService.updateById(paiban);
-                    yishengyuyue.setShifangStartTime(paiban.getShifangStartTime());
-                    yishengyuyue.setShifangEndTime(paiban.getShifangEndTime());
-                }
-            }
-        }
+    	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
         return R.ok();
     }
@@ -178,27 +163,15 @@ public class YishengyuyueController {
     /**
      * 前端保存
      */
-    @Transactional
     @SysLog("新增医生预约")
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-     //ValidatorUtils.validateEntity(yishengyuyue);
-        if(yishengyuyue.getPaibanId() != null) {
-            PaibanxinxiEntity paiban = paibanxinxiService.selectById(yishengyuyue.getPaibanId());
-            if(paiban != null) {
-                if(paiban.getStatus() != null && paiban.getStatus().equals("cancelled")) {
-                    return R.error("该排班已停诊，无法预约");
-                }
-                if(paiban.getCurrentYuyueCount() != null && paiban.getMaxYuyueCount() != null) {
-                    if(paiban.getCurrentYuyueCount() >= paiban.getMaxYuyueCount()) {
-                        return R.error("该时段预约人数已满，请选择其他时段");
-                    }
-                    paiban.setCurrentYuyueCount(paiban.getCurrentYuyueCount() + 1);
-                    paibanxinxiService.updateById(paiban);
-                    yishengyuyue.setShifangStartTime(paiban.getShifangStartTime());
-                    yishengyuyue.setShifangEndTime(paiban.getShifangEndTime());
-                }
+    	//ValidatorUtils.validateEntity(yishengyuyue);
+        if (yishengyuyue.getPaibanid() != null) {
+            if (!appointmentManageService.checkAppointmentAvailability(yishengyuyue.getPaibanid())) {
+                return R.error("该时段预约人数已满，请选择其他时段");
             }
+            yishengyuyue.setYuyuezhuangtai("正常");
         }
         yishengyuyueService.insert(yishengyuyue);
         return R.ok();
@@ -446,6 +419,85 @@ public class YishengyuyueController {
         return R.ok().put("data", count);
     }
 
+    /**
+     * 查询排班可用号源数量
+     */
+    @RequestMapping("/availableSlots")
+    public R availableSlots(@RequestParam Long paibanId){
+        int availableSlots = appointmentManageService.getAvailableSlots(paibanId);
+        return R.ok().put("data", availableSlots);
+    }
 
+    /**
+     * 查询排班详情（包含可用号源数量）
+     */
+    @RequestMapping("/paibanDetail")
+    public R paibanDetail(@RequestParam Long paibanId, HttpServletRequest request){
+        PaibanxinxiEntity paiban = paibanxinxiService.selectById(paibanId);
+        if (paiban == null) {
+            return R.error("排班信息不存在");
+        }
+        int availableSlots = appointmentManageService.getAvailableSlots(paibanId);
+        Map<String, Object> result = new HashMap<>();
+        result.put("paiban", paiban);
+        result.put("availableSlots", availableSlots);
+        result.put("totalSlots", paiban.getHaoyuanshuliang() != null ? paiban.getHaoyuanshuliang() : 10);
+        return R.ok().put("data", result);
+    }
+
+    /**
+     * 医生端查询自己的排班列表（包含预约情况）
+     */
+    @RequestMapping("/doctorPaibanList")
+    public R doctorPaibanList(HttpServletRequest request){
+        String tableName = request.getSession().getAttribute("tableName").toString();
+        if (!"yisheng".equals(tableName)) {
+            return R.error("只有医生可以查看自己的排班");
+        }
+        String doctorAccount = (String)request.getSession().getAttribute("username");
+        EntityWrapper<PaibanxinxiEntity> wrapper = new EntityWrapper<>();
+        wrapper.eq("yishengzhanghao", doctorAccount);
+        wrapper.orderBy("shangbanshijian", false);
+        List<PaibanxinxiEntity> paibanList = paibanxinxiService.selectList(wrapper);
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        for (PaibanxinxiEntity paiban : paibanList) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("paiban", paiban);
+            int availableSlots = appointmentManageService.getAvailableSlots(paiban.getId());
+            int totalSlots = paiban.getHaoyuanshuliang() != null ? paiban.getHaoyuanshuliang() : 10;
+            item.put("availableSlots", availableSlots);
+            item.put("totalSlots", totalSlots);
+            item.put("bookedSlots", totalSlots - availableSlots);
+            resultList.add(item);
+        }
+        return R.ok().put("data", resultList);
+    }
+
+    /**
+     * 用户端查询预约状态
+     */
+    @RequestMapping("/myAppointmentStatus")
+    public R myAppointmentStatus(HttpServletRequest request){
+        String tableName = request.getSession().getAttribute("tableName").toString();
+        if (!"yonghu".equals(tableName)) {
+            return R.error("只有用户可以查看自己的预约");
+        }
+        String userAccount = (String)request.getSession().getAttribute("username");
+        EntityWrapper<YishengyuyueEntity> wrapper = new EntityWrapper<>();
+        wrapper.eq("zhanghao", userAccount);
+        wrapper.orderBy("yuyueshijian", false);
+        List<YishengyuyueEntity> appointments = yishengyuyueService.selectList(wrapper);
+        List<Map<String, Object>> resultList = new ArrayList<>();
+        for (YishengyuyueEntity appointment : appointments) {
+            Map<String, Object> item = new HashMap<>();
+            item.put("appointment", appointment);
+            if (appointment.getPaibanid() != null) {
+                PaibanxinxiEntity paiban = paibanxinxiService.selectById(appointment.getPaibanid());
+                item.put("paiban", paiban);
+            }
+            resultList.add(item);
+        }
+        return R.ok().put("data", resultList);
+    }
 
 }

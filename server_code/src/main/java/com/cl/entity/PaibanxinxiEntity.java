@@ -84,6 +84,30 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	private Integer shangbanshizhang;
 	
 	/**
+	 * 号源数量（该时段最大预约人数）
+	 */
+					
+	private Integer haoyuanshuliang;
+	
+	/**
+	 * 时段起始时间（如：08:00）
+	 */
+					
+	private String shiduankaishi;
+	
+	/**
+	 * 时段结束时间（如：09:00）
+	 */
+					
+	private String shiduanjieshu;
+	
+	/**
+	 * 排班状态（正常、停诊、已取消）
+	 */
+					
+	private String status;
+	
+	/**
 	 * 休假时间
 	 */
 				
@@ -102,43 +126,9 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	/**
 	 * 备注
 	 */
-						
+					
 	private String beizhu;
 	
-	/**
-	 * 最大预约人数
-	 */
-						
-	private Integer maxYuyueCount;
-	
-	/**
-	 * 当前预约人数
-	 */
-						
-	private Integer currentYuyueCount;
-	
-	/**
-	 * 时段开始时间
-	 */
-					
-	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat  		
-	private Date shifangStartTime;
-	
-	/**
-	 * 时段结束时间
-	 */
-					
-	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat  		
-	private Date shifangEndTime;
-	
-	/**
-	 * 状态：normal-正常，cancelled-停诊
-	 */
-						
-	private String status;
-
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -218,6 +208,54 @@ public class PaibanxinxiEntity<T> implements Serializable {
 		return shangbanshizhang;
 	}
 	/**
+	 * 设置：号源数量（该时段最大预约人数）
+	 */
+	public void setHaoyuanshuliang(Integer haoyuanshuliang) {
+		this.haoyuanshuliang = haoyuanshuliang;
+	}
+	/**
+	 * 获取：号源数量（该时段最大预约人数）
+	 */
+	public Integer getHaoyuanshuliang() {
+		return haoyuanshuliang;
+	}
+	/**
+	 * 设置：时段起始时间（如：08:00）
+	 */
+	public void setShiduankaishi(String shiduankaishi) {
+		this.shiduankaishi = shiduankaishi;
+	}
+	/**
+	 * 获取：时段起始时间（如：08:00）
+	 */
+	public String getShiduankaishi() {
+		return shiduankaishi;
+	}
+	/**
+	 * 设置：时段结束时间（如：09:00）
+	 */
+	public void setShiduanjieshu(String shiduanjieshu) {
+		this.shiduanjieshu = shiduanjieshu;
+	}
+	/**
+	 * 获取：时段结束时间（如：09:00）
+	 */
+	public String getShiduanjieshu() {
+		return shiduanjieshu;
+	}
+	/**
+	 * 设置：排班状态（正常、停诊、已取消）
+	 */
+	public void setStatus(String status) {
+		this.status = status;
+	}
+	/**
+	 * 获取：排班状态（正常、停诊、已取消）
+	 */
+	public String getStatus() {
+		return status;
+	}
+	/**
 	 * 设置：休假时间
 	 */
 	public void setXiujiashijian(Date xiujiashijian) {
@@ -252,66 +290,6 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	 */
 	public String getBeizhu() {
 		return beizhu;
-	}
-	/**
-	 * 设置：最大预约人数
-	 */
-	public void setMaxYuyueCount(Integer maxYuyueCount) {
-		this.maxYuyueCount = maxYuyueCount;
-	}
-	/**
-	 * 获取：最大预约人数
-	 */
-	public Integer getMaxYuyueCount() {
-		return maxYuyueCount;
-	}
-	/**
-	 * 设置：当前预约人数
-	 */
-	public void setCurrentYuyueCount(Integer currentYuyueCount) {
-		this.currentYuyueCount = currentYuyueCount;
-	}
-	/**
-	 * 获取：当前预约人数
-	 */
-	public Integer getCurrentYuyueCount() {
-		return currentYuyueCount;
-	}
-	/**
-	 * 设置：时段开始时间
-	 */
-	public void setShifangStartTime(Date shifangStartTime) {
-		this.shifangStartTime = shifangStartTime;
-	}
-	/**
-	 * 获取：时段开始时间
-	 */
-	public Date getShifangStartTime() {
-		return shifangStartTime;
-	}
-	/**
-	 * 设置：时段结束时间
-	 */
-	public void setShifangEndTime(Date shifangEndTime) {
-		this.shifangEndTime = shifangEndTime;
-	}
-	/**
-	 * 获取：时段结束时间
-	 */
-	public Date getShifangEndTime() {
-		return shifangEndTime;
-	}
-	/**
-	 * 设置：状态
-	 */
-	public void setStatus(String status) {
-		this.status = status;
-	}
-	/**
-	 * 获取：状态
-	 */
-	public String getStatus() {
-		return status;
 	}
 
 }

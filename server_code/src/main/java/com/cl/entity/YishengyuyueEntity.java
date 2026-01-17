@@ -106,26 +106,19 @@ public class YishengyuyueEntity<T> implements Serializable {
 	 */
 					
 	private String shhf;
+	
 	/**
-	 * 排班ID
+	 * 预约状态（正常、已取消、医生停诊）
 	 */
 					
-	private Long paibanId;
+	private String yuyuezhuangtai;
+	
 	/**
-	 * 时段开始时间
+	 * 关联的排班ID
 	 */
 					
-	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat   		
-	private Date shifangStartTime;
-	/**
-	 * 时段结束时间
-	 */
-					
-	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
-	@DateTimeFormat   		
-	private Date shifangEndTime;
-
+	private Long paibanid;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -253,41 +246,28 @@ public class YishengyuyueEntity<T> implements Serializable {
 		return shhf;
 	}
 	/**
-	 * 设置：排班ID
+	 * 设置：预约状态（正常、已取消、医生停诊）
 	 */
-	public void setPaibanId(Long paibanId) {
-		this.paibanId = paibanId;
+	public void setYuyuezhuangtai(String yuyuezhuangtai) {
+		this.yuyuezhuangtai = yuyuezhuangtai;
 	}
 	/**
-	 * 获取：排班ID
+	 * 获取：预约状态（正常、已取消、医生停诊）
 	 */
-	public Long getPaibanId() {
-		return paibanId;
+	public String getYuyuezhuangtai() {
+		return yuyuezhuangtai;
 	}
 	/**
-	 * 设置：时段开始时间
+	 * 设置：关联的排班ID
 	 */
-	public void setShifangStartTime(Date shifangStartTime) {
-		this.shifangStartTime = shifangStartTime;
+	public void setPaibanid(Long paibanid) {
+		this.paibanid = paibanid;
 	}
 	/**
-	 * 获取：时段开始时间
+	 * 获取：关联的排班ID
 	 */
-	public Date getShifangStartTime() {
-		return shifangStartTime;
+	public Long getPaibanid() {
+		return paibanid;
 	}
-	/**
-	 * 设置：时段结束时间
-	 */
-	public void setShifangEndTime(Date shifangEndTime) {
-		this.shifangEndTime = shifangEndTime;
-	}
-	/**
-	 * 获取：时段结束时间
-	 */
-	public Date getShifangEndTime() {
-		return shifangEndTime;
-	}
-
 
 }
