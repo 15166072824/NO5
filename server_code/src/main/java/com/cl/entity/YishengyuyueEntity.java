@@ -104,18 +104,27 @@ public class YishengyuyueEntity<T> implements Serializable {
 	/**
 	 * 回复内容
 	 */
-				
+					
 	private String shhf;
 	/**
-	 * 时段
+	 * 排班ID
 	 */
-				
-	private String shiduan;
+					
+	private Long paibanId;
 	/**
-	 * 预约人数
+	 * 时段开始时间
 	 */
-				
-	private Integer yuyuerenshu;
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat   		
+	private Date shifangStartTime;
+	/**
+	 * 时段结束时间
+	 */
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat   		
+	private Date shifangEndTime;
 
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
@@ -244,28 +253,41 @@ public class YishengyuyueEntity<T> implements Serializable {
 		return shhf;
 	}
 	/**
-	 * 设置：时段
+	 * 设置：排班ID
 	 */
-	public void setShiduan(String shiduan) {
-		this.shiduan = shiduan;
+	public void setPaibanId(Long paibanId) {
+		this.paibanId = paibanId;
 	}
 	/**
-	 * 获取：时段
+	 * 获取：排班ID
 	 */
-	public String getShiduan() {
-		return shiduan;
+	public Long getPaibanId() {
+		return paibanId;
 	}
 	/**
-	 * 设置：预约人数
+	 * 设置：时段开始时间
 	 */
-	public void setYuyuerenshu(Integer yuyuerenshu) {
-		this.yuyuerenshu = yuyuerenshu;
+	public void setShifangStartTime(Date shifangStartTime) {
+		this.shifangStartTime = shifangStartTime;
 	}
 	/**
-	 * 获取：预约人数
+	 * 获取：时段开始时间
 	 */
-	public Integer getYuyuerenshu() {
-		return yuyuerenshu;
+	public Date getShifangStartTime() {
+		return shifangStartTime;
 	}
+	/**
+	 * 设置：时段结束时间
+	 */
+	public void setShifangEndTime(Date shifangEndTime) {
+		this.shifangEndTime = shifangEndTime;
+	}
+	/**
+	 * 获取：时段结束时间
+	 */
+	public Date getShifangEndTime() {
+		return shifangEndTime;
+	}
+
 
 }

@@ -364,7 +364,6 @@ CREATE TABLE `paibanxinxi`  (
   `xiujiashijian` date NOT NULL COMMENT '休假时间',
   `fabushijian` datetime(0) NULL DEFAULT NULL COMMENT '发布时间',
   `beizhu` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '备注',
-  `haoyuanshiduan` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '号源时段',
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '排班信息' ROW_FORMAT = Dynamic;
 
@@ -605,7 +604,6 @@ CREATE TABLE `yishengyuyue`  (
   `yuyuebeizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '预约备注',
   `sfsh` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '待审核' COMMENT '是否审核',
   `shhf` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '回复内容',
-  `yuyuerenshu` int(11) NULL DEFAULT 0 COMMENT '预约人数',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `yuyuebianhao`(`yuyuebianhao`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '医生预约' ROW_FORMAT = Dynamic;
@@ -696,23 +694,5 @@ INSERT INTO `zhenduanbingli` VALUES (10, '2025-03-27 15:44:24', '11111111110', '
 INSERT INTO `zhenduanbingli` VALUES (11, '2025-03-27 16:20:25', '1743063617739', '医生账号1', '19819881111', 'file/1743063623763.docx', '2025-03-27 16:20:17', '11', '13623666666', '<p>111</p>');
 INSERT INTO `zhenduanbingli` VALUES (12, '2025-04-24 15:46:06', '1745480759774', '123', '13646446880', '', '2025-04-24 15:45:59', '123456', '19558692219', '<p>11</p>');
 INSERT INTO `zhenduanbingli` VALUES (13, '2025-05-08 10:16:51', '1746670607518', '123', '13646446880', '', '2025-05-08 10:16:47', '123456', '19558692219', '<p>1</p>');
-
--- ----------------------------
--- Table structure for tongzhi
--- ----------------------------
-DROP TABLE IF EXISTS `tongzhi`;
-CREATE TABLE `tongzhi`  (
-  `id` bigint(20) NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `addtime` timestamp(0) NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
-  `tongzhibianhao` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '通知编号',
-  `yishengzhanghao` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '医生账号',
-  `zhanghao` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '账号',
-  `shouji` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '手机',
-  `tongzhineirong` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '通知内容',
-  `tongzhileixing` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '通知类型',
-  `yuyueshijian` datetime(0) NULL DEFAULT NULL COMMENT '预约时间',
-  `shifouyidu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT '未读' COMMENT '是否已读',
-  PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '通知' ROW_FORMAT = Dynamic;
 
 SET FOREIGN_KEY_CHECKS = 1;

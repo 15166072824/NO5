@@ -102,18 +102,42 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	/**
 	 * 备注
 	 */
-				
+						
 	private String beizhu;
+	
 	/**
-	 * 时段
+	 * 最大预约人数
 	 */
-				
-	private String shiduan;
+						
+	private Integer maxYuyueCount;
+	
 	/**
-	 * 人数限制
+	 * 当前预约人数
 	 */
-				
-	private Integer renshuxianshi;
+						
+	private Integer currentYuyueCount;
+	
+	/**
+	 * 时段开始时间
+	 */
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat  		
+	private Date shifangStartTime;
+	
+	/**
+	 * 时段结束时间
+	 */
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat  		
+	private Date shifangEndTime;
+	
+	/**
+	 * 状态：normal-正常，cancelled-停诊
+	 */
+						
+	private String status;
 
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
@@ -230,28 +254,64 @@ public class PaibanxinxiEntity<T> implements Serializable {
 		return beizhu;
 	}
 	/**
-	 * 设置：时段
+	 * 设置：最大预约人数
 	 */
-	public void setShiduan(String shiduan) {
-		this.shiduan = shiduan;
+	public void setMaxYuyueCount(Integer maxYuyueCount) {
+		this.maxYuyueCount = maxYuyueCount;
 	}
 	/**
-	 * 获取：时段
+	 * 获取：最大预约人数
 	 */
-	public String getShiduan() {
-		return shiduan;
+	public Integer getMaxYuyueCount() {
+		return maxYuyueCount;
 	}
 	/**
-	 * 设置：人数限制
+	 * 设置：当前预约人数
 	 */
-	public void setRenshuxianshi(Integer renshuxianshi) {
-		this.renshuxianshi = renshuxianshi;
+	public void setCurrentYuyueCount(Integer currentYuyueCount) {
+		this.currentYuyueCount = currentYuyueCount;
 	}
 	/**
-	 * 获取：人数限制
+	 * 获取：当前预约人数
 	 */
-	public Integer getRenshuxianshi() {
-		return renshuxianshi;
+	public Integer getCurrentYuyueCount() {
+		return currentYuyueCount;
+	}
+	/**
+	 * 设置：时段开始时间
+	 */
+	public void setShifangStartTime(Date shifangStartTime) {
+		this.shifangStartTime = shifangStartTime;
+	}
+	/**
+	 * 获取：时段开始时间
+	 */
+	public Date getShifangStartTime() {
+		return shifangStartTime;
+	}
+	/**
+	 * 设置：时段结束时间
+	 */
+	public void setShifangEndTime(Date shifangEndTime) {
+		this.shifangEndTime = shifangEndTime;
+	}
+	/**
+	 * 获取：时段结束时间
+	 */
+	public Date getShifangEndTime() {
+		return shifangEndTime;
+	}
+	/**
+	 * 设置：状态
+	 */
+	public void setStatus(String status) {
+		this.status = status;
+	}
+	/**
+	 * 获取：状态
+	 */
+	public String getStatus() {
+		return status;
 	}
 
 }

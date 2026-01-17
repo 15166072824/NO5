@@ -29,6 +29,8 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.PaibanxinxiService;
+import com.cl.entity.PaibanxinxiEntity;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +49,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private PaibanxinxiService paibanxinxiService;
 
 
 
@@ -145,25 +150,57 @@ public class YishengyuyueController {
      * 后端保存
      */
     @RequestMapping("/save")
+    @Transactional
     @SysLog("新增医生预约")
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-    	//ValidatorUtils.validateEntity(yishengyuyue);
-        if(!yishengyuyueService.saveYuyue(yishengyuyue)){
-            return R.error("该时段预约人数已满，请选择其他时段");
+     //ValidatorUtils.validateEntity(yishengyuyue);
+        if(yishengyuyue.getPaibanId() != null) {
+            PaibanxinxiEntity paiban = paibanxinxiService.selectById(yishengyuyue.getPaibanId());
+            if(paiban != null) {
+                if(paiban.getStatus() != null && paiban.getStatus().equals("cancelled")) {
+                    return R.error("该排班已停诊，无法预约");
+                }
+                if(paiban.getCurrentYuyueCount() != null && paiban.getMaxYuyueCount() != null) {
+                    if(paiban.getCurrentYuyueCount() >= paiban.getMaxYuyueCount()) {
+                        return R.error("该时段预约人数已满，请选择其他时段");
+                    }
+                    paiban.setCurrentYuyueCount(paiban.getCurrentYuyueCount() + 1);
+                    paibanxinxiService.updateById(paiban);
+                    yishengyuyue.setShifangStartTime(paiban.getShifangStartTime());
+                    yishengyuyue.setShifangEndTime(paiban.getShifangEndTime());
+                }
+            }
         }
+        yishengyuyueService.insert(yishengyuyue);
         return R.ok();
     }
     
     /**
      * 前端保存
      */
+    @Transactional
     @SysLog("新增医生预约")
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-    	//ValidatorUtils.validateEntity(yishengyuyue);
-        if(!yishengyuyueService.saveYuyue(yishengyuyue)){
-            return R.error("该时段预约人数已满，请选择其他时段");
+     //ValidatorUtils.validateEntity(yishengyuyue);
+        if(yishengyuyue.getPaibanId() != null) {
+            PaibanxinxiEntity paiban = paibanxinxiService.selectById(yishengyuyue.getPaibanId());
+            if(paiban != null) {
+                if(paiban.getStatus() != null && paiban.getStatus().equals("cancelled")) {
+                    return R.error("该排班已停诊，无法预约");
+                }
+                if(paiban.getCurrentYuyueCount() != null && paiban.getMaxYuyueCount() != null) {
+                    if(paiban.getCurrentYuyueCount() >= paiban.getMaxYuyueCount()) {
+                        return R.error("该时段预约人数已满，请选择其他时段");
+                    }
+                    paiban.setCurrentYuyueCount(paiban.getCurrentYuyueCount() + 1);
+                    paibanxinxiService.updateById(paiban);
+                    yishengyuyue.setShifangStartTime(paiban.getShifangStartTime());
+                    yishengyuyue.setShifangEndTime(paiban.getShifangEndTime());
+                }
+            }
         }
+        yishengyuyueService.insert(yishengyuyue);
         return R.ok();
     }
 
