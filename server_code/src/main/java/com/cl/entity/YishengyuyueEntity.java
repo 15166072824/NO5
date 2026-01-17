@@ -106,7 +106,26 @@ public class YishengyuyueEntity<T> implements Serializable {
 	 */
 					
 	private String shhf;
-	
+	/**
+	 * 排班ID
+	 */
+					
+	private Long paibanId;
+	/**
+	 * 时段开始时间
+	 */
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat   		
+	private Date shifangStartTime;
+	/**
+	 * 时段结束时间
+	 */
+					
+	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
+	@DateTimeFormat   		
+	private Date shifangEndTime;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -233,5 +252,42 @@ public class YishengyuyueEntity<T> implements Serializable {
 	public String getShhf() {
 		return shhf;
 	}
+	/**
+	 * 设置：排班ID
+	 */
+	public void setPaibanId(Long paibanId) {
+		this.paibanId = paibanId;
+	}
+	/**
+	 * 获取：排班ID
+	 */
+	public Long getPaibanId() {
+		return paibanId;
+	}
+	/**
+	 * 设置：时段开始时间
+	 */
+	public void setShifangStartTime(Date shifangStartTime) {
+		this.shifangStartTime = shifangStartTime;
+	}
+	/**
+	 * 获取：时段开始时间
+	 */
+	public Date getShifangStartTime() {
+		return shifangStartTime;
+	}
+	/**
+	 * 设置：时段结束时间
+	 */
+	public void setShifangEndTime(Date shifangEndTime) {
+		this.shifangEndTime = shifangEndTime;
+	}
+	/**
+	 * 获取：时段结束时间
+	 */
+	public Date getShifangEndTime() {
+		return shifangEndTime;
+	}
+
 
 }
