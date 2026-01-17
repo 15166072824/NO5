@@ -34,7 +34,28 @@ public interface YishengyuyueService extends IService<YishengyuyueEntity> {
 
     List<Map<String, Object>> selectGroup(Map<String, Object> params,Wrapper<YishengyuyueEntity> wrapper);
 
+    /**
+     * 检查医生在指定时段的预约人数是否超过限制
+     * @param yishengzhanghao 医生账号
+     * @param yuyueshijian 预约时间
+     * @return 是否可以预约
+     */
+    boolean checkYuyueRenxian(String yishengzhanghao, java.util.Date yuyueshijian);
 
+    /**
+     * 保存预约信息（包含人数限制校验）
+     * @param yishengyuyue 预约实体
+     * @return 是否保存成功
+     */
+    boolean saveYuyue(YishengyuyueEntity yishengyuyue);
+    
+    /**
+     * 取消预约并发送通知
+     * @param yishengyuyue 预约实体
+     * @param reason 取消原因
+     * @return 是否取消成功
+     */
+    boolean cancelYuyue(YishengyuyueEntity yishengyuyue, String reason);
 
 }
 

@@ -148,7 +148,9 @@ public class YishengyuyueController {
     @SysLog("新增医生预约")
     public R save(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
-        yishengyuyueService.insert(yishengyuyue);
+        if(!yishengyuyueService.saveYuyue(yishengyuyue)){
+            return R.error("该时段预约人数已满，请选择其他时段");
+        }
         return R.ok();
     }
     
@@ -159,7 +161,9 @@ public class YishengyuyueController {
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(yishengyuyue);
-        yishengyuyueService.insert(yishengyuyue);
+        if(!yishengyuyueService.saveYuyue(yishengyuyue)){
+            return R.error("该时段预约人数已满，请选择其他时段");
+        }
         return R.ok();
     }
 
