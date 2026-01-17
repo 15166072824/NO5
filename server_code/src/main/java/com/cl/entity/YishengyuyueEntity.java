@@ -104,9 +104,19 @@ public class YishengyuyueEntity<T> implements Serializable {
 	/**
 	 * 回复内容
 	 */
-					
+				
 	private String shhf;
-	
+	/**
+	 * 时段
+	 */
+				
+	private String shiduan;
+	/**
+	 * 预约人数
+	 */
+				
+	private Integer yuyuerenshu;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -232,6 +242,30 @@ public class YishengyuyueEntity<T> implements Serializable {
 	 */
 	public String getShhf() {
 		return shhf;
+	}
+	/**
+	 * 设置：时段
+	 */
+	public void setShiduan(String shiduan) {
+		this.shiduan = shiduan;
+	}
+	/**
+	 * 获取：时段
+	 */
+	public String getShiduan() {
+		return shiduan;
+	}
+	/**
+	 * 设置：预约人数
+	 */
+	public void setYuyuerenshu(Integer yuyuerenshu) {
+		this.yuyuerenshu = yuyuerenshu;
+	}
+	/**
+	 * 获取：预约人数
+	 */
+	public Integer getYuyuerenshu() {
+		return yuyuerenshu;
 	}
 
 }

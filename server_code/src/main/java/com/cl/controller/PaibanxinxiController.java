@@ -145,7 +145,9 @@ public class PaibanxinxiController {
     @SysLog("新增排班信息")
     public R save(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(paibanxinxi);
-        paibanxinxiService.insert(paibanxinxi);
+        if(!paibanxinxiService.savePaiban(paibanxinxi)){
+            return R.error("该医生在指定日期和时段已有排班");
+        }
         return R.ok();
     }
     
@@ -156,7 +158,9 @@ public class PaibanxinxiController {
     @RequestMapping("/add")
     public R add(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(paibanxinxi);
-        paibanxinxiService.insert(paibanxinxi);
+        if(!paibanxinxiService.savePaiban(paibanxinxi)){
+            return R.error("该医生在指定日期和时段已有排班");
+        }
         return R.ok();
     }
 
@@ -170,7 +174,9 @@ public class PaibanxinxiController {
     @SysLog("修改排班信息")
     public R update(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
         //ValidatorUtils.validateEntity(paibanxinxi);
-        paibanxinxiService.updateById(paibanxinxi);//全部更新
+        if(!paibanxinxiService.updatePaiban(paibanxinxi)){
+            return R.error("该医生在指定日期和时段已有排班");
+        }
         return R.ok();
     }
 

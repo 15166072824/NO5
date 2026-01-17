@@ -102,9 +102,19 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	/**
 	 * 备注
 	 */
-					
+				
 	private String beizhu;
-	
+	/**
+	 * 时段
+	 */
+				
+	private String shiduan;
+	/**
+	 * 人数限制
+	 */
+				
+	private Integer renshuxianshi;
+
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -218,6 +228,30 @@ public class PaibanxinxiEntity<T> implements Serializable {
 	 */
 	public String getBeizhu() {
 		return beizhu;
+	}
+	/**
+	 * 设置：时段
+	 */
+	public void setShiduan(String shiduan) {
+		this.shiduan = shiduan;
+	}
+	/**
+	 * 获取：时段
+	 */
+	public String getShiduan() {
+		return shiduan;
+	}
+	/**
+	 * 设置：人数限制
+	 */
+	public void setRenshuxianshi(Integer renshuxianshi) {
+		this.renshuxianshi = renshuxianshi;
+	}
+	/**
+	 * 获取：人数限制
+	 */
+	public Integer getRenshuxianshi() {
+		return renshuxianshi;
 	}
 
 }
