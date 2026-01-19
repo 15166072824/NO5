@@ -109,25 +109,56 @@ public class AppointmentManageService {
         wrapper.eq("paibanid", paibanId);
         wrapper.eq("yuyuezhuangtai", "正常");
         List<YishengyuyueEntity> appointments = yishengyuyueService.selectList(wrapper);
+        
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String oldTimeStr = sdf.format(paiban.getShangbanshijian());
+        String oldTimeRange = paiban.getShiduankaishi() + "-" + paiban.getShiduanjieshu();
+        String newTimeStr = sdf.format(newTime);
+        String newTimeRange = newStartTime + "-" + newEndTime;
+        
         for (YishengyuyueEntity appointment : appointments) {
-            appointment.setYuyuezhuangtai("已取消");
-            yishengyuyueService.updateById(appointment);
-            JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
-            notification.setTongzhibianhao(generateNotificationNumber());
-            notification.setYishengzhanghao(appointment.getYishengzhanghao());
-            notification.setDianhua(appointment.getDianhua());
-            notification.setJiuzhenshijian(appointment.getYuyueshijian());
-            notification.setTongzhishijian(new Date());
-            notification.setZhanghao(appointment.getZhanghao());
-            notification.setShouji(appointment.getShouji());
-            notification.setTongzhibeizhu(reason + "，原预约时间：" + new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(appointment.getYuyueshijian()));
-            jiuzhentongzhiService.insert(notification);
+            try {
+                Date oldAppointmentTime = appointment.getYuyueshijian();
+                String oldAppointmentTimeStr = sdf.format(oldAppointmentTime);
+                
+                Date newAppointmentTime = calculateNewAppointmentTime(oldAppointmentTime, paiban.getShangbanshijian(), newTime);
+                String newAppointmentTimeStr = sdf.format(newAppointmentTime);
+                
+                appointment.setYuyueshijian(newAppointmentTime);
+                appointment.setYuyuezhuangtai("时间变更");
+                yishengyuyueService.updateById(appointment);
+                
+                JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
+                notification.setTongzhibianhao(generateNotificationNumber());
+                notification.setYishengzhanghao(appointment.getYishengzhanghao());
+                notification.setDianhua(appointment.getDianhua());
+                notification.setJiuzhenshijian(newAppointmentTime);
+                notification.setTongzhishijian(new Date());
+                notification.setZhanghao(appointment.getZhanghao());
+                notification.setShouji(appointment.getShouji());
+                notification.setTongzhibeizhu(reason + "。原预约时间：" + oldAppointmentTimeStr + "，新预约时间：" + newAppointmentTimeStr);
+                jiuzhentongzhiService.insert(notification);
+            } catch (Exception e) {
+                throw new RuntimeException("更新预约失败，预约ID：" + appointment.getId() + "，错误：" + e.getMessage(), e);
+            }
         }
         paiban.setShangbanshijian(newTime);
         paiban.setShiduankaishi(newStartTime);
         paiban.setShiduanjieshu(newEndTime);
         paibanxinxiService.updateById(paiban);
         return true;
+    }
+
+    private Date calculateNewAppointmentTime(Date oldAppointmentTime, Date oldPaibanTime, Date newPaibanTime) {
+        if (oldPaibanTime == null || newPaibanTime == null) {
+            return oldAppointmentTime;
+        }
+        long oldTimeMillis = oldAppointmentTime.getTime();
+        long oldPaibanMillis = oldPaibanTime.getTime();
+        long newPaibanMillis = newPaibanTime.getTime();
+        
+        long timeDiff = newPaibanMillis - oldPaibanMillis;
+        return new Date(oldTimeMillis + timeDiff);
     }
 
     public boolean checkTimeSlotConflict(String doctorAccount, Date workTime, String startTime, String endTime, Long excludeId) {
