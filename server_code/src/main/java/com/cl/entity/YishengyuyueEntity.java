@@ -107,6 +107,18 @@ public class YishengyuyueEntity<T> implements Serializable {
 					
 	private String shhf;
 	
+	/**
+	 * 预约状态（正常、已取消、医生停诊）
+	 */
+					
+	private String yuyuezhuangtai;
+	
+	/**
+	 * 关联的排班ID
+	 */
+					
+	private Long paibanid;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -232,6 +244,30 @@ public class YishengyuyueEntity<T> implements Serializable {
 	 */
 	public String getShhf() {
 		return shhf;
+	}
+	/**
+	 * 设置：预约状态（正常、已取消、医生停诊）
+	 */
+	public void setYuyuezhuangtai(String yuyuezhuangtai) {
+		this.yuyuezhuangtai = yuyuezhuangtai;
+	}
+	/**
+	 * 获取：预约状态（正常、已取消、医生停诊）
+	 */
+	public String getYuyuezhuangtai() {
+		return yuyuezhuangtai;
+	}
+	/**
+	 * 设置：关联的排班ID
+	 */
+	public void setPaibanid(Long paibanid) {
+		this.paibanid = paibanid;
+	}
+	/**
+	 * 获取：关联的排班ID
+	 */
+	public Long getPaibanid() {
+		return paibanid;
 	}
 
 }

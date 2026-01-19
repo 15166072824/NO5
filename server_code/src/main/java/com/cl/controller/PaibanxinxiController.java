@@ -48,6 +48,9 @@ public class PaibanxinxiController {
     @Autowired
     private PaibanxinxiService paibanxinxiService;
 
+    @Autowired
+    private AppointmentManageService appointmentManageService;
+
 
 
 
@@ -156,6 +159,15 @@ public class PaibanxinxiController {
     @RequestMapping("/add")
     public R add(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
     	//ValidatorUtils.validateEntity(paibanxinxi);
+        if (appointmentManageService.checkTimeSlotConflict(paibanxinxi.getYishengzhanghao(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), null)) {
+            return R.error("该医生在此时间段已有排班，请选择其他时间段");
+        }
+        if (paibanxinxi.getHaoyuanshuliang() == null || paibanxinxi.getHaoyuanshuliang() <= 0) {
+            paibanxinxi.setHaoyuanshuliang(10);
+        }
+        if (paibanxinxi.getStatus() == null) {
+            paibanxinxi.setStatus("正常");
+        }
         paibanxinxiService.insert(paibanxinxi);
         return R.ok();
     }
@@ -169,9 +181,53 @@ public class PaibanxinxiController {
     @Transactional
     @SysLog("修改排班信息")
     public R update(@RequestBody PaibanxinxiEntity paibanxinxi, HttpServletRequest request){
-        //ValidatorUtils.validateEntity(paibanxinxi);
-        paibanxinxiService.updateById(paibanxinxi);//全部更新
+        PaibanxinxiEntity oldPaiban = paibanxinxiService.selectById(paibanxinxi.getId());
+        if (oldPaiban == null) {
+            return R.error("排班信息不存在");
+        }
+        if (appointmentManageService.checkTimeSlotConflict(paibanxinxi.getYishengzhanghao(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), paibanxinxi.getId())) {
+            return R.error("该医生在此时间段已有排班，请选择其他时间段");
+        }
+        if ("停诊".equals(paibanxinxi.getStatus()) && !"停诊".equals(oldPaiban.getStatus())) {
+            appointmentManageService.updatePaibanStatus(paibanxinxi.getId(), "停诊", "医生停诊通知");
+        }
+        if ("已取消".equals(paibanxinxi.getStatus()) && !"已取消".equals(oldPaiban.getStatus())) {
+            appointmentManageService.updatePaibanStatus(paibanxinxi.getId(), "已取消", "排班已取消通知");
+        }
+        boolean timeChanged = isTimeChanged(paibanxinxi, oldPaiban);
+        if (timeChanged) {
+            String reason = "医生出诊时间已调整";
+            try {
+                appointmentManageService.updatePaibanTime(paibanxinxi.getId(), paibanxinxi.getShangbanshijian(), paibanxinxi.getShiduankaishi(), paibanxinxi.getShiduanjieshu(), reason);
+            } catch (Exception e) {
+                return R.error("更新预约失败：" + e.getMessage());
+            }
+        }
+        paibanxinxiService.updateById(paibanxinxi);
         return R.ok();
+    }
+
+    private boolean isTimeChanged(PaibanxinxiEntity newPaiban, PaibanxinxiEntity oldPaiban) {
+        Date newShangbanshijian = newPaiban.getShangbanshijian();
+        Date oldShangbanshijian = oldPaiban.getShangbanshijian();
+        String newShiduankaishi = newPaiban.getShiduankaishi();
+        String oldShiduankaishi = oldPaiban.getShiduankaishi();
+        String newShiduanjieshu = newPaiban.getShiduanjieshu();
+        String oldShiduanjieshu = oldPaiban.getShiduanjieshu();
+        
+        boolean shangbanshijianChanged = (newShangbanshijian == null && oldShangbanshijian != null) ||
+                (newShangbanshijian != null && oldShangbanshijian == null) ||
+                (newShangbanshijian != null && oldShangbanshijian != null && !newShangbanshijian.equals(oldShangbanshijian));
+        
+        boolean shiduankaishiChanged = (newShiduankaishi == null && oldShiduankaishi != null) ||
+                (newShiduankaishi != null && oldShiduankaishi == null) ||
+                (newShiduankaishi != null && oldShiduankaishi != null && !newShiduankaishi.equals(oldShiduankaishi));
+        
+        boolean shiduanjieshuChanged = (newShiduanjieshu == null && oldShiduanjieshu != null) ||
+                (newShiduanjieshu != null && oldShiduanjieshu == null) ||
+                (newShiduanjieshu != null && oldShiduanjieshu != null && !newShiduanjieshu.equals(oldShiduanjieshu));
+        
+        return shangbanshijianChanged || shiduankaishiChanged || shiduanjieshuChanged;
     }
 
 
